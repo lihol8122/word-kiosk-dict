@@ -287,6 +287,7 @@ public class MainActivity extends Activity {
 
     private void updateLockBadge() {
         if (kioskManager.isDeviceOwner()) {
+            tvLockBadge.setVisibility(View.VISIBLE);
             if (kioskManager.isKioskEnabledPref()) {
                 tvLockBadge.setText("🔒 잠금 중");
                 tvLockBadge.setTextColor(Color.parseColor("#6EE7B7"));
@@ -295,8 +296,7 @@ public class MainActivity extends Activity {
                 tvLockBadge.setTextColor(Color.parseColor("#FCD34D"));
             }
         } else {
-            tvLockBadge.setText("일반 모드");
-            tvLockBadge.setTextColor(Color.parseColor("#CBD5E1"));
+            tvLockBadge.setVisibility(View.GONE);
         }
     }
 
