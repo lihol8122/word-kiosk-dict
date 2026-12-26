@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">학습사전</string>
+    <string name="device_admin_description">영어사전·백과사전 전용 키오스크 잠금 관리자</string>
+    <string name="search_hint_dict">영어 단어를 입력하세요</string>
+    <string name="search_hint_wiki">개념·용어를 입력하세요 (예: 광합성)</string>
+    <string name="search_button">검색</string>
+</resources>
