@@ -2,6 +2,7 @@ package com.wordkiosk.dict;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -23,6 +24,7 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
@@ -920,10 +922,12 @@ public class MainActivity extends Activity {
             } else {
                 items.add("🔒 완전 잠금 다시 켜기");
             }
+            items.add("⌨️ 키보드 설정 (쿼티 / 천지인)");
             items.add("📶 Wi-Fi 설정 열기");
             items.add("🔑 관리자 PIN 번호 변경");
             items.add("⚠️ Device Owner 해제 (앱 삭제 준비)");
         } else {
+            items.add("⌨️ 키보드 설정 (쿼티 / 천지인)");
             items.add("📋 완전 잠금(Device Owner) ADB 명령어 보기");
             items.add("📌 화면 고정(Screen Pinning) 테스트");
             items.add("📶 Wi-Fi 설정 열기");
@@ -948,6 +952,8 @@ public class MainActivity extends Activity {
                             Toast.makeText(MainActivity.this,
                                     "완전 잠금 모드가 활성화되었습니다.",
                                     Toast.LENGTH_SHORT).show();
+                        } else if (selected.startsWith("⌨️")) {
+                            openKeyboardSettings(isOwner);
                         } else if (selected.startsWith("📶")) {
                             if (isOwner) {
                                 kioskManager.disableKioskMode(MainActivity.this);
@@ -973,6 +979,31 @@ public class MainActivity extends Activity {
                 })
                 .setNegativeButton("닫기", null)
                 .show();
+    }
+
+    private void openKeyboardSettings(boolean isOwner) {
+        try {
+            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                String defaultIme = Settings.Secure.getString(
+                        getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
+                for (InputMethodInfo imi : imm.getEnabledInputMethodList()) {
+                    if (imi.getId().equals(defaultIme) && imi.getSettingsActivity() != null) {
+                        Intent intent = new Intent(Intent.ACTION_MAIN);
+                        intent.setComponent(new ComponentName(imi.getPackageName(), imi.getSettingsActivity()));
+                        startActivity(intent);
+                        return;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        // Fallback: open system input method settings (temporarily unlock if Device Owner)
+        if (isOwner) {
+            kioskManager.disableKioskMode(MainActivity.this);
+            updateLockBadge();
+        }
+        startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS));
     }
 
     private void showChangePinDialog() {

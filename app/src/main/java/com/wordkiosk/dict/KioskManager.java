@@ -10,6 +10,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.UserManager;
+import android.provider.Settings;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -64,7 +65,12 @@ public class KioskManager {
         }
         try {
             String pkg = context.getPackageName();
-            dpm.setLockTaskPackages(adminComponent, new String[]{pkg});
+            String imePkg = getDefaultImePackage();
+            if (imePkg != null && !imePkg.isEmpty() && !imePkg.equals(pkg)) {
+                dpm.setLockTaskPackages(adminComponent, new String[]{pkg, imePkg});
+            } else {
+                dpm.setLockTaskPackages(adminComponent, new String[]{pkg});
+            }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 dpm.setLockTaskFeatures(adminComponent, DevicePolicyManager.LOCK_TASK_FEATURE_NONE);
@@ -160,6 +166,18 @@ public class KioskManager {
     public String getAdbCommand() {
         return "adb shell dpm set-device-owner "
                 + context.getPackageName() + "/.KioskDeviceAdminReceiver";
+    }
+
+    public String getDefaultImePackage() {
+        try {
+            String imeId = Settings.Secure.getString(
+                    context.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
+            if (imeId != null && imeId.contains("/")) {
+                return imeId.substring(0, imeId.indexOf('/'));
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
     }
 
     private String sha256(String input) {
