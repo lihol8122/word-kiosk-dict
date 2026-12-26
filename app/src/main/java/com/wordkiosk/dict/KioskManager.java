@@ -71,6 +71,10 @@ public class KioskManager {
             }
 
             dpm.setStatusBarDisabled(adminComponent, true);
+            try {
+                dpm.setKeyguardDisabled(adminComponent, true);
+            } catch (Exception ignored) {
+            }
 
             for (String restriction : USER_RESTRICTIONS) {
                 try {
@@ -111,6 +115,10 @@ public class KioskManager {
 
         try {
             dpm.setStatusBarDisabled(adminComponent, false);
+            try {
+                dpm.setKeyguardDisabled(adminComponent, false);
+            } catch (Exception ignored) {
+            }
             for (String restriction : USER_RESTRICTIONS) {
                 try {
                     dpm.clearUserRestriction(adminComponent, restriction);
