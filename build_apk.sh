@@ -54,16 +54,20 @@ cp "$BUILD_DIR/unsigned.apk" "$BUILD_DIR/unaligned.apk"
 "$BUILD_TOOLS/zipalign" -f -p 4 "$BUILD_DIR/unaligned.apk" "$BUILD_DIR/aligned.apk"
 
 echo "[6/6] Signing APK..."
-KEYSTORE="$BUILD_DIR/debug.keystore"
-keytool -genkeypair \
-  -keystore "$KEYSTORE" \
-  -storepass android \
-  -keypass android \
-  -alias wordkiosk \
-  -keyalg RSA \
-  -keysize 2048 \
-  -validity 10000 \
-  -dname "CN=WordKiosk, OU=Study, O=WordKiosk, L=Seoul, C=KR" >/dev/null 2>&1
+KEYSTORE_DIR="$ROOT_DIR/signing"
+mkdir -p "$KEYSTORE_DIR"
+KEYSTORE="$KEYSTORE_DIR/wordkiosk.keystore"
+if [ ! -f "$KEYSTORE" ]; then
+  keytool -genkeypair \
+    -keystore "$KEYSTORE" \
+    -storepass android \
+    -keypass android \
+    -alias wordkiosk \
+    -keyalg RSA \
+    -keysize 2048 \
+    -validity 10000 \
+    -dname "CN=WordKiosk, OU=Study, O=WordKiosk, L=Seoul, C=KR" >/dev/null 2>&1
+fi
 
 FINAL_APK="$OUT_DIR/WordKiosk-v1.0.0.apk"
 "$BUILD_TOOLS/apksigner" sign \
