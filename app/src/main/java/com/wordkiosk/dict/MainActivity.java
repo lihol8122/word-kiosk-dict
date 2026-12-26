@@ -58,6 +58,17 @@ public class MainActivity extends Activity {
     private final ExecutorService searchExecutor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
+    private static final String THEME_PREFS = "word_kiosk_theme";
+    private static final String KEY_DARK_THEME = "dark_theme";
+    private boolean isDarkTheme = false;
+
+    private LinearLayout rootLayout;
+    private LinearLayout headerLayout;
+    private LinearLayout tabsLayout;
+    private LinearLayout searchSectionLayout;
+    private LinearLayout searchBoxLayout;
+    private TextView btnThemeToggle;
+
     private TextView tvAppTitle;
     private TextView tvLockBadge;
     private TextView tabDict;
@@ -87,6 +98,9 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        isDarkTheme = getSharedPreferences(THEME_PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_DARK_THEME, false);
+        setTheme(isDarkTheme ? R.style.AppThemeDark : R.style.AppTheme);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
@@ -95,6 +109,7 @@ public class MainActivity extends Activity {
         encyclopediaClient = new EncyclopediaClient(this);
 
         bindViews();
+        applyThemeColors();
         initTts();
         setupListeners();
         switchMode(MODE_DICT);
@@ -133,6 +148,12 @@ public class MainActivity extends Activity {
     }
 
     private void bindViews() {
+        rootLayout = findViewById(R.id.rootLayout);
+        headerLayout = findViewById(R.id.headerLayout);
+        tabsLayout = findViewById(R.id.tabsLayout);
+        searchSectionLayout = findViewById(R.id.searchSectionLayout);
+        searchBoxLayout = findViewById(R.id.searchBoxLayout);
+        btnThemeToggle = findViewById(R.id.btnThemeToggle);
         tvAppTitle = findViewById(R.id.tvAppTitle);
         tvLockBadge = findViewById(R.id.tvLockBadge);
         tabDict = findViewById(R.id.tabDict);
@@ -153,6 +174,38 @@ public class MainActivity extends Activity {
         layoutResultContent = findViewById(R.id.layoutResultContent);
     }
 
+    private void applyThemeColors() {
+        if (isDarkTheme) {
+            rootLayout.setBackgroundColor(Color.parseColor("#111827"));
+            headerLayout.setBackgroundColor(Color.parseColor("#090D16"));
+            tabsLayout.setBackgroundColor(Color.parseColor("#090D16"));
+            searchSectionLayout.setBackgroundColor(Color.parseColor("#090D16"));
+            searchBoxLayout.setBackgroundResource(R.drawable.bg_search_box_dark);
+            etSearch.setTextColor(Color.parseColor("#F1F5F9"));
+            etSearch.setHintTextColor(Color.parseColor("#64748B"));
+            layoutRecentContainer.setBackgroundColor(Color.parseColor("#1E293B"));
+            tvLoadingText.setTextColor(Color.parseColor("#94A3B8"));
+            tvMessageTitle.setTextColor(Color.parseColor("#F1F5F9"));
+            tvMessageSub.setTextColor(Color.parseColor("#94A3B8"));
+            btnThemeToggle.setText("☀️");
+            btnThemeToggle.setBackgroundColor(Color.parseColor("#1E293B"));
+        } else {
+            rootLayout.setBackgroundColor(Color.parseColor("#F4F6F9"));
+            headerLayout.setBackgroundColor(Color.parseColor("#1B365D"));
+            tabsLayout.setBackgroundColor(Color.parseColor("#1B365D"));
+            searchSectionLayout.setBackgroundColor(Color.parseColor("#1B365D"));
+            searchBoxLayout.setBackgroundResource(R.drawable.bg_search_box);
+            etSearch.setTextColor(Color.parseColor("#111827"));
+            etSearch.setHintTextColor(Color.parseColor("#9CA3AF"));
+            layoutRecentContainer.setBackgroundColor(Color.parseColor("#FFFFFF"));
+            tvLoadingText.setTextColor(Color.parseColor("#4B5563"));
+            tvMessageTitle.setTextColor(Color.parseColor("#111827"));
+            tvMessageSub.setTextColor(Color.parseColor("#4B5563"));
+            btnThemeToggle.setText("🌙");
+            btnThemeToggle.setBackgroundColor(Color.parseColor("#2A4A78"));
+        }
+    }
+
     private void initTts() {
         tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
             @Override
@@ -167,6 +220,14 @@ public class MainActivity extends Activity {
     }
 
     private void setupListeners() {
+        btnThemeToggle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                getSharedPreferences(THEME_PREFS, Context.MODE_PRIVATE)
+                        .edit().putBoolean(KEY_DARK_THEME, !isDarkTheme).apply();
+                recreate();
+            }
+        });
         tabDict.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -268,7 +329,7 @@ public class MainActivity extends Activity {
         if (mode == MODE_DICT) {
             tabDict.setBackgroundResource(R.drawable.bg_btn_primary);
             tabDict.setTextColor(Color.WHITE);
-            tabWiki.setBackgroundColor(Color.parseColor("#26436E"));
+            tabWiki.setBackgroundColor(Color.parseColor(isDarkTheme ? "#1E293B" : "#26436E"));
             tabWiki.setTextColor(Color.parseColor("#CBD5E1"));
             etSearch.setHint(R.string.search_hint_dict);
             showMessage("📖", "영어 단어 검색",
@@ -276,7 +337,7 @@ public class MainActivity extends Activity {
         } else {
             tabWiki.setBackgroundResource(R.drawable.bg_btn_primary);
             tabWiki.setTextColor(Color.WHITE);
-            tabDict.setBackgroundColor(Color.parseColor("#26436E"));
+            tabDict.setBackgroundColor(Color.parseColor(isDarkTheme ? "#1E293B" : "#26436E"));
             tabDict.setTextColor(Color.parseColor("#CBD5E1"));
             etSearch.setHint(R.string.search_hint_wiki);
             showMessage("📚", "백과사전 검색",
@@ -443,14 +504,14 @@ public class MainActivity extends Activity {
         tvWord.setText(res.word);
         tvWord.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28);
         tvWord.setTypeface(Typeface.DEFAULT_BOLD);
-        tvWord.setTextColor(Color.parseColor("#111827"));
+        tvWord.setTextColor(Color.parseColor(isDarkTheme ? "#F1F5F9" : "#111827"));
         wordCol.addView(tvWord);
 
         if (!res.phonetic.isEmpty()) {
             TextView tvPhonetic = new TextView(this);
             tvPhonetic.setText(res.phonetic);
             tvPhonetic.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-            tvPhonetic.setTextColor(Color.parseColor("#2563EB"));
+            tvPhonetic.setTextColor(Color.parseColor(isDarkTheme ? "#60A5FA" : "#2563EB"));
             tvPhonetic.setPadding(0, dp(2), 0, 0);
             wordCol.addView(tvPhonetic);
         }
@@ -468,10 +529,10 @@ public class MainActivity extends Activity {
 
         Button btnSpeak = new Button(this);
         btnSpeak.setText("🔊 발음");
-        btnSpeak.setTextColor(Color.parseColor("#1E40AF"));
+        btnSpeak.setTextColor(Color.parseColor(isDarkTheme ? "#BFDBFE" : "#1E40AF"));
         btnSpeak.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         btnSpeak.setTypeface(Typeface.DEFAULT_BOLD);
-        btnSpeak.setBackgroundResource(R.drawable.bg_chip);
+        btnSpeak.setBackgroundResource(isDarkTheme ? R.drawable.bg_chip_dark : R.drawable.bg_chip);
         btnSpeak.setStateListAnimator(null);
         btnSpeak.setPadding(dp(14), dp(8), dp(14), dp(8));
         btnSpeak.setOnClickListener(new View.OnClickListener() {
@@ -495,7 +556,7 @@ public class MainActivity extends Activity {
                 tvPrimary.setText(res.koreanPrimary);
                 tvPrimary.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
                 tvPrimary.setTypeface(Typeface.DEFAULT_BOLD);
-                tvPrimary.setTextColor(Color.parseColor("#1B365D"));
+                tvPrimary.setTextColor(Color.parseColor(isDarkTheme ? "#93C5FD" : "#1B365D"));
                 tvPrimary.setPadding(0, dp(6), 0, dp(8));
                 korCard.addView(tvPrimary);
             }
@@ -516,7 +577,7 @@ public class MainActivity extends Activity {
                 TextView tvTerms = new TextView(this);
                 tvTerms.setText(joined.toString());
                 tvTerms.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-                tvTerms.setTextColor(Color.parseColor("#1F2937"));
+                tvTerms.setTextColor(Color.parseColor(isDarkTheme ? "#E2E8F0" : "#1F2937"));
                 tvTerms.setLineSpacing(dp(3), 1f);
                 tvTerms.setPadding(0, dp(5), 0, 0);
                 row.addView(tvTerms);
@@ -556,7 +617,7 @@ public class MainActivity extends Activity {
                     TextView tvDef = new TextView(this);
                     tvDef.setText((dIdx + 1) + ". " + def.definition);
                     tvDef.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-                    tvDef.setTextColor(Color.parseColor("#111827"));
+                    tvDef.setTextColor(Color.parseColor(isDarkTheme ? "#F1F5F9" : "#111827"));
                     tvDef.setLineSpacing(dp(3), 1f);
                     tvDef.setPadding(0, dp(4), 0, dp(2));
                     engCard.addView(tvDef);
@@ -567,7 +628,7 @@ public class MainActivity extends Activity {
                         tvEx.setText("“" + exampleText + "”");
                         tvEx.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
                         tvEx.setTypeface(Typeface.DEFAULT, Typeface.ITALIC);
-                        tvEx.setTextColor(Color.parseColor("#4B5563"));
+                        tvEx.setTextColor(Color.parseColor(isDarkTheme ? "#94A3B8" : "#4B5563"));
                         tvEx.setLineSpacing(dp(2), 1f);
                         tvEx.setPadding(dp(14), dp(2), 0, dp(6));
                         tvEx.setOnClickListener(new View.OnClickListener() {
@@ -584,7 +645,7 @@ public class MainActivity extends Activity {
                     TextView tvSynLabel = new TextView(this);
                     tvSynLabel.setText("유의어 (눌러서 검색)");
                     tvSynLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-                    tvSynLabel.setTextColor(Color.parseColor("#6B7280"));
+                    tvSynLabel.setTextColor(Color.parseColor(isDarkTheme ? "#94A3B8" : "#6B7280"));
                     tvSynLabel.setPadding(0, dp(8), 0, dp(4));
                     engCard.addView(tvSynLabel);
 
@@ -630,7 +691,7 @@ public class MainActivity extends Activity {
         tvTitle.setText(res.title);
         tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
         tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
-        tvTitle.setTextColor(Color.parseColor("#111827"));
+        tvTitle.setTextColor(Color.parseColor(isDarkTheme ? "#F1F5F9" : "#111827"));
         tvTitle.setPadding(0, dp(8), 0, 0);
         titleCard.addView(tvTitle);
 
@@ -692,14 +753,14 @@ public class MainActivity extends Activity {
                 tvHeading.setText(heading);
                 tvHeading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
                 tvHeading.setTypeface(Typeface.DEFAULT_BOLD);
-                tvHeading.setTextColor(Color.parseColor("#1B365D"));
+                tvHeading.setTextColor(Color.parseColor(isDarkTheme ? "#93C5FD" : "#1B365D"));
                 tvHeading.setPadding(0, dp(14), 0, dp(4));
                 bodyCard.addView(tvHeading);
             } else {
                 TextView tvPara = new TextView(this);
                 tvPara.setText(line);
                 tvPara.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-                tvPara.setTextColor(Color.parseColor("#1F2937"));
+                tvPara.setTextColor(Color.parseColor(isDarkTheme ? "#E2E8F0" : "#1F2937"));
                 tvPara.setLineSpacing(dp(5), 1f);
                 tvPara.setPadding(0, dp(4), 0, dp(8));
                 bodyCard.addView(tvPara);
@@ -711,7 +772,7 @@ public class MainActivity extends Activity {
     private LinearLayout createCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackgroundResource(R.drawable.bg_card);
+        card.setBackgroundResource(isDarkTheme ? R.drawable.bg_card_dark : R.drawable.bg_card);
         card.setPadding(dp(16), dp(14), dp(16), dp(16));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -726,7 +787,7 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
         divParams.setMargins(0, dp(10), 0, dp(10));
         divider.setLayoutParams(divParams);
-        divider.setBackgroundColor(Color.parseColor("#E5E7EB"));
+        divider.setBackgroundColor(Color.parseColor(isDarkTheme ? "#334155" : "#E5E7EB"));
         return divider;
     }
 
@@ -735,7 +796,7 @@ public class MainActivity extends Activity {
         tv.setText(title);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setTextColor(Color.parseColor("#6B7280"));
+        tv.setTextColor(Color.parseColor(isDarkTheme ? "#94A3B8" : "#6B7280"));
         tv.setPadding(0, 0, 0, dp(4));
         return tv;
     }
@@ -757,8 +818,8 @@ public class MainActivity extends Activity {
         TextView chip = new TextView(this);
         chip.setText(text);
         chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        chip.setTextColor(Color.parseColor("#1E40AF"));
-        chip.setBackgroundResource(R.drawable.bg_chip);
+        chip.setTextColor(Color.parseColor(isDarkTheme ? "#BFDBFE" : "#1E40AF"));
+        chip.setBackgroundResource(isDarkTheme ? R.drawable.bg_chip_dark : R.drawable.bg_chip);
         chip.setPadding(dp(12), dp(5), dp(12), dp(5));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);

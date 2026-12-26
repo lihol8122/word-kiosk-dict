@@ -7,4 +7,13 @@
         <item name="android:windowBackground">@color/bg_page</item>
         <item name="android:statusBarColor">@color/primary_dark</item>
     </style>
+
+    <style name="AppThemeDark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#090D16</item>
+        <item name="android:colorPrimaryDark">#000000</item>
+        <item name="android:colorAccent">#3B82F6</item>
+        <item name="android:windowBackground">#111827</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+    </style>
 </resources>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_page"
@@ -7,6 +8,7 @@
 
     <!-- Top Header Bar -->
     <LinearLayout
+        android:id="@+id/headerLayout"
         android:layout_width="match_parent"
         android:layout_height="52dp"
         android:background="@color/primary"
@@ -26,6 +28,16 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/btnThemeToggle"
+            android:layout_width="36dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="8dp"
+            android:background="#2A4A78"
+            android:gravity="center"
+            android:text="🌙"
+            android:textSize="16sp" />
+
+        <TextView
             android:id="@+id/tvLockBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -42,6 +54,7 @@
 
     <!-- Mode Tabs: 영어사전 | 백과사전 -->
     <LinearLayout
+        android:id="@+id/tabsLayout"
         android:layout_width="match_parent"
         android:layout_height="40dp"
         android:background="@color/primary"
@@ -79,6 +92,7 @@
 
     <!-- Search Box Section -->
     <LinearLayout
+        android:id="@+id/searchSectionLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/primary"
@@ -89,6 +103,7 @@
         android:paddingBottom="14dp">
 
         <LinearLayout
+            android:id="@+id/searchBoxLayout"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:background="@drawable/bg_search_box"
